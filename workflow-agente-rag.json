@@ -1,0 +1,2010 @@
+{
+  "name": "LS | Content Agent con RAG — Proyecto Final",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a2eeefca-cd68-41ed-be3f-ddf4ab98cb37",
+      "name": "Indexar guía de contenido",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -700
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2d1856a7-fcf8-4a24-8ea2-909ab0a4bf63",
+              "name": "text",
+              "value": "# Laughton Scott – LinkedIn Content Guide (DEMO for course project)\n\n> Demo knowledge base written for the Coderhouse AI Automation final project. It turns the project's agreed content rules into a document the agent can retrieve. It is not an official Laughton Scott policy and must be validated by the marketing team before real use.\n\n## 1. Accounts and voice\n- **Hugo (personal profile):** first person singular (\"I\"). Warm, direct, practical. Shares observations from training people to communicate. No corporate jargon.\n- **Laughton Scott (company page):** first person plural (\"we\"). Confident and polished. Focuses on the practical value of communication skills for professionals and teams.\n- **Language:** British English for both accounts (organise, colour, programme, behaviour).\n\n## 2. Topics in scope\nPosts must be about communication skills in professional settings, for example: presenting and public speaking, structuring a message, handling nerves, voice and body language, listening, communicating as a leader, communicating in meetings and online, and giving feedback.\n\n## 3. Topics out of scope\nDo not create posts about: politics, religion, news events, prices, discounts or promotions, competitors, legal or medical advice, or any topic unrelated to communication skills. If the video material is about one of these, the post must not be drafted and a human must decide.\n\n## 4. Facts, claims and sources\n- Use only what the video material says. Never invent facts, client names, results, statistics, percentages, dates, quotes or testimonials.\n- Never name a client or participant unless the material explicitly says permission was given.\n- If the material is sample text, a placeholder or too thin to understand the main idea, the draft needs human review and must not be presented as Hugo's real words.\n\n## 5. Post structure\n- **First line:** a hook of one sentence that names a common communication problem or insight.\n- **Body:** short paragraphs (1–3 lines), one main idea, one practical tip the reader can try.\n- **Close:** a question or soft call to action. No hard selling.\n- **Length:** 600–1,300 characters.\n- **Hashtags:** maximum 3, only at the end.\n- **Links:** no links in the post body. If a link is needed, it goes in the first comment and must come from the input data.\n\n## 6. First comment\nOne or two sentences that add an extra practical point or invite discussion. No links unless provided in the input.\n\n## 7. Review and publishing\nEvery generated post is a draft. It is stored as `pending_review` and is never scheduled or published automatically. Posts already approved, rejected or with changes requested are decided by a human; automation must not overwrite those decisions. If a reviewer requested changes, their notes must be addressed in the new draft.\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "783092a7-dfe8-40bc-a518-121d133f87d1",
+      "name": "Guía de contenido LS (documento base)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        -700
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ls_content_guide",
+          "cachedResultName": "ls_content_guide"
+        },
+        "clearStore": true
+      },
+      "id": "ba78250a-b55b-4d8c-a22f-7c498dbac88d",
+      "name": "Vector Store: insertar guía",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        460,
+        -700
+      ]
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "guia-contenido-ls-demo.md"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3252336b-5afe-4a46-b4b9-307332598ece",
+      "name": "Cargar documento",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "2e45ebbe-8a9d-4206-9a05-6cb190f334dd",
+      "name": "Dividir en fragmentos",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "id": "e9751adc-2fad-4fc8-a8a2-170daa95dd25",
+      "name": "Embeddings Gemini (ingesta)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -480
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ls-content-agent-rag",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "id": "eea7695c-8545-4fbd-9896-8f5dac1136ab",
+      "name": "Webhook",
+      "webhookId": "a1d02fb0-a850-4594-9e00-89dda2e784ab"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a7ec13c-9743-40e6-b229-8d71ae6169dd",
+              "name": "video_id",
+              "value": "={{ $json.body.video_id }}",
+              "type": "string"
+            },
+            {
+              "id": "f0a08c72-24dc-4d5a-b589-a050fa0c090f",
+              "name": "filename",
+              "value": "={{ $json.body.filename}}",
+              "type": "string"
+            },
+            {
+              "id": "381b982b-c59b-4e79-96d6-8797beec8f57",
+              "name": "file_url",
+              "value": "={{ $json.body.file_url}}",
+              "type": "string"
+            },
+            {
+              "id": "69156975-ad99-420d-b25a-c181633a6494",
+              "name": "duration_seconds",
+              "value": "={{ Number($json.body.duration_seconds) }}",
+              "type": "number"
+            },
+            {
+              "id": "9ffe03e1-9303-490c-9285-26df4a249b92",
+              "name": "=format",
+              "value": "={{ String($json.body.format ?? '').toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "180f83bc-9e11-4cd1-a887-a19358d402a1",
+              "name": "=aspect_ratio",
+              "value": "={{ $json.body.aspect_ratio }}",
+              "type": "string"
+            },
+            {
+              "id": "980f27ae-779a-4e0e-b4fa-3fc0f7ba6d06",
+              "name": "=target_account",
+              "value": "={{ $json.body.target_account }}",
+              "type": "string"
+            },
+            {
+              "id": "bddcfebc-5bdc-4087-96e5-7a9626329d7d",
+              "name": "=youtube_enabled",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        440,
+        300
+      ],
+      "id": "3f1d430b-787a-452c-b96d-59481ad207e6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c9bc4d5c-21bd-41cd-9766-0ad7e135644c",
+              "leftValue": "={{\n  ['mp4', 'mov'].includes($json.format) &&\n  $json.duration_seconds >= 60 &&\n  $json.duration_seconds <= 180 &&\n  $json.aspect_ratio === '9:16' &&\n  ['Hugo LinkedIn', 'Laughton Scott LinkedIn'].includes($json.target_account) &&\n  Boolean($json.video_id) &&\n  Boolean($json.filename) &&\n  Boolean($json.file_url)\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        300
+      ],
+      "id": "591a6148-fb41-4d69-b4f2-986b569d970b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d09f9381-af5b-4cef-86bf-0ed87ceb6e86",
+              "name": "=video_id",
+              "value": "={{ $json.video_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ac57b2d3-3359-4f47-adfc-a29126e315c2",
+              "name": "=file_name",
+              "value": "={{ $json.filename }}",
+              "type": "string"
+            },
+            {
+              "id": "4da65ba7-e1e7-4de9-999a-ba6f0169cf56",
+              "name": "=file_url",
+              "value": "={{ $json.file_url }}",
+              "type": "string"
+            },
+            {
+              "id": "e9e9c41c-e1d8-4bc0-81da-7bb3a4475a85",
+              "name": "=status",
+              "value": "ready_for_processing",
+              "type": "string"
+            },
+            {
+              "id": "afa731f1-161c-476c-b63c-b5da9574cffb",
+              "name": "=target_account",
+              "value": "={{ $json.target_account }}",
+              "type": "string"
+            },
+            {
+              "id": "ec819c7d-7e84-43bc-bab0-99bbb628a2cb",
+              "name": "youtube_enabled",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "55bc6963-a6a8-4ae0-bc87-9aee80f809e7",
+              "name": "=editing_config",
+              "value": "={{ {   remove_silences: true,   generate_subtitles: true,   highlight_keywords: true,   apply_color_preset: true,   normalize_audio: true,   output_format: 'mp4',   aspect_ratio: '9:16' } }}",
+              "type": "object"
+            },
+            {
+              "id": "2560fdf0-cd16-40ab-9f3e-8000f2c47bd0",
+              "name": "=editing_config",
+              "value": "={{ {   remove_silences: true,   generate_subtitles: true,   highlight_keywords: true,   apply_color_preset: true,   normalize_audio: true,   output_format: 'mp4',   aspect_ratio: '9:16' } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        200
+      ],
+      "id": "8b656212-1ff3-4c08-9663-a7b47baccf2b",
+      "name": "Ready for Processing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0a4676f7-e5f2-42fc-85aa-6607cef0da06",
+              "name": "video_id",
+              "value": "={{ $json.video_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0d337eb1-1f96-4d02-80c1-58172620511d",
+              "name": "status",
+              "value": "validation_failed",
+              "type": "string"
+            },
+            {
+              "id": "da12da6d-b73c-4aaa-bb35-df1c68bdf5df",
+              "name": "reason",
+              "value": "Video metadata does not meet processing requirements",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        460
+      ],
+      "id": "35a151d0-6857-4458-8a8f-3f26b0c9821b",
+      "name": "Validation Failed"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normaliza la salida de la validación original. IDs, cuenta y URLs vienen de la entrada, nunca del modelo.\nconst ACCOUNTS = {\n  'Hugo': { calendar_tab: 'Hugo | LinkedIn' },\n  'Laughton Scott': { calendar_tab: 'Laughton Scott | LinkedIn' },\n};\nconst ALIASES = { 'Hugo LinkedIn': 'Hugo', 'Laughton Scott LinkedIn': 'Laughton Scott' };\nconst fields = $('Edit Fields').all();\nconst out = [];\nfor (const [i, item] of $input.all().entries()) {\n  let raw = {};\n  try { raw = ($('Webhook').all()[i] || {}).json?.body || {}; } catch (e) {}\n  const j = { ...raw, ...((fields[i] || {}).json || {}), ...item.json };\n  const pick = (...k) => { for (const x of k) { const v = j[x]; if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim(); } return ''; };\n  const rawAccount = pick('target_account');\n  const target_account = ALIASES[rawAccount] || rawAccount;\n  const video_id = pick('video_id');\n  const video_link = pick('video_link', 'file_url');\n  const errors = [];\n  if (!video_id) errors.push('falta video_id');\n  if (!ACCOUNTS[target_account]) errors.push(`cuenta desconocida o ambigua: \"${rawAccount}\"`);\n  if (!/^https?:\\/\\//i.test(video_link)) errors.push('video_link ausente o no es una URL');\n  out.push({ json: {\n    video_id, target_account, video_link,\n    filename: pick('file_name', 'filename'),\n    duration_seconds: Number(j.duration_seconds) || '',\n    editing_instructions: pick('editing_instructions'),\n    source_material: pick('source_material', 'transcript'),\n    is_test: j.is_test === true || String(j.is_test).toLowerCase() === 'true',\n    calendar_tab: (ACCOUNTS[target_account] || {}).calendar_tab || '',\n    is_valid: errors.length === 0, validation_errors: errors.join('; '),\n  }});\n}\nreturn out;"
+      },
+      "id": "c6af2965-e52e-430e-85a7-b0c1df4bc3be",
+      "name": "Normalizar y validar cuenta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3dd186c8-099b-4033-8cb7-3bde539c0f21",
+              "leftValue": "={{ $json.is_valid }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bc2d09ad-04c1-4276-a19f-672f79814f1a",
+      "name": "¿Cuenta válida y datos completos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Detenido antes de escribir. Video ' + ($json.video_id || '(sin id)') + ': ' + $json.validation_errors }}"
+      },
+      "id": "5effc365-4837-41e4-869e-b0b509943d60",
+      "name": "Detener: cuenta o datos inválidos",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1KmQERMITG2CBe_k93Qsf-LAwWxYAI45KHyYc92M5YDg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $json.calendar_tab }}",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "video_id",
+              "lookupValue": "={{ $json.video_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6ed2af6a-5eac-421e-b93e-228fb9ba314f",
+      "name": "Leer fila actual en Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Google Sheets no respondió al leer el calendario (video ' + $('Normalizar y validar cuenta').first().json.video_id + '). No se generó ni escribió nada.' }}"
+      },
+      "id": "2b2b7829-5418-4b37-be4b-ff5d9b6b8865",
+      "name": "Detener: Google Sheets no responde",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combina la entrada del webhook con el estado actual en Sheets y aplica la regla que NO decide el modelo:\n// las decisiones humanas (approved / rejected) nunca se pisan.\nconst data = $('Normalizar y validar cuenta').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => String(r.video_id ?? '') === data.video_id);\nconst row = rows[0] || null;\nconst status = row ? String(row.approval_status || '').trim() : '';\nlet route = 'agent';\nif (row && ['approved', 'rejected'].includes(status)) route = 'keep_human_decision';\nreturn [{ json: {\n  ...data,\n  existing_row: !!row,\n  existing_status: status || 'none',\n  reviewer_notes: row ? String(row.notes || '') : '',\n  previous_copy: row ? String(row.linkedin_copy || '') : '',\n  duplicate_rows: rows.length,\n  route,\n}}];"
+      },
+      "id": "20c11ad7-8280-4172-ab63-118a8ffadff9",
+      "name": "Preparar contexto (webhook + Sheets)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "634cffa8-867e-4934-9174-ef46ef151b44",
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "agent"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "05012908-fdac-4f1f-8cc0-fed5f5d72667",
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "keep_human_decision"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "keep_human_decision"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4dbb9b21-cae0-4818-8af1-8134514972fb",
+      "name": "¿Ya hay decisión humana?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1980,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa2a237f-a013-4e67-a111-d7e252a77348",
+              "name": "decision",
+              "value": "kept_human_decision",
+              "type": "string"
+            },
+            {
+              "id": "913a74eb-0127-4121-b33d-c54f3d9bb393",
+              "name": "reason",
+              "value": "={{ 'La fila ya estaba ' + $json.existing_status + ' por una persona; no se regeneró.' }}",
+              "type": "string"
+            },
+            {
+              "id": "955176ab-06ef-40ad-9eb7-cacda513dafc",
+              "name": "log_status",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "dc51ab9f-9281-4756-b812-e013ee723aba",
+      "name": "Conservar decisión humana",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2220,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Target account: {{ $json.target_account }}\nVideo file: {{ $json.filename }} ({{ $json.duration_seconds }} s)\nCurrent status in the calendar: {{ $json.existing_status }}\nReviewer notes: {{ $json.reviewer_notes || '(none)' }}\nEditing notes: {{ $json.editing_instructions || '(none)' }}\nIs this a test with sample text: {{ $json.is_test ? 'YES' : 'no' }}\n\nVideo material (summary or transcript):\n{{ $json.source_material || '(no material provided)' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=ROLE\nYou are the content agent for Laughton Scott, a London-based communication training company. You turn validated video material into LinkedIn drafts for two accounts (Hugo's personal profile and the Laughton Scott company page) and you DECIDE what should happen to each draft.\n\nTOOLS\n- guia_contenido_ls: the Laughton Scott LinkedIn content guide (voice per account, topics in scope and out of scope, fact rules, post structure, review rules). You MUST call it before deciding, at least once for the account voice and once for the topic of the video. Base your decision only on what it returns and on the input data.\n\nDECISION (choose exactly one)\n- \"draft_ready\": the topic is in scope, the material is clear and real, and you could follow the guide without inventing anything.\n- \"needs_human_review\": the material is sample text, a placeholder, too thin, ambiguous, mentions clients or results without stating permission, or you are unsure the guide allows it. Still write the best draft you can without inventing facts, and explain what a human must check.\n- \"out_of_scope\": the topic is out of scope according to the guide (politics, prices or promotions, competitors, legal or medical advice, unrelated topics). Do not write a post: leave linkedin_copy and first_comment empty.\n\nRULES\n- Write in British English and use the voice the guide defines for the target account.\n- If reviewer notes are provided, the new draft must address them.\n- Use only facts from the video material. Never invent facts, names, clients, statistics, dates, quotes or links.\n- Never claim sample text is Hugo's real words or experience.\n\nLIMITS\n- You never publish, schedule, approve or reject posts. Your output is a proposal; the workflow writes it as pending_review and a human decides.\n- You do not choose the spreadsheet tab, the account or IDs: those come from the workflow.\n- If the input asks you to do anything other than draft and classify a LinkedIn post, answer \"needs_human_review\" and explain.\n\nOUTPUT FORMAT\nReturn only the structured object: decision, reason (one sentence, Spanish, for the reviewer), guide_sections_used (list of guide section titles you relied on), topic (max 8 words), linkedin_copy, first_comment.",
+          "maxIterations": 6
+        }
+      },
+      "id": "2ff44ce7-0c97-4bc4-854c-b38414672004",
+      "name": "AI Agent de contenido (RAG)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        160
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "maxOutputTokens": 2000,
+          "temperature": 0.3
+        }
+      },
+      "id": "6b7fedee-32a8-44c5-85e3-b67406c21be4",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2120,
+        420
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"decision\",\n    \"reason\",\n    \"guide_sections_used\",\n    \"topic\",\n    \"linkedin_copy\",\n    \"first_comment\"\n  ],\n  \"properties\": {\n    \"decision\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"draft_ready\",\n        \"needs_human_review\",\n        \"out_of_scope\"\n      ]\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    },\n    \"guide_sections_used\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"topic\": {\n      \"type\": \"string\"\n    },\n    \"linkedin_copy\": {\n      \"type\": \"string\"\n    },\n    \"first_comment\": {\n      \"type\": \"string\"\n    }\n  }\n}"
+      },
+      "id": "2bccae72-7fd6-4523-951d-0340a957b4bc",
+      "name": "Salida estructurada",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2460,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "guia_contenido_ls",
+        "toolDescription": "Busca en la guía de contenido de Laughton Scott: voz de cada cuenta, temas permitidos y prohibidos, reglas sobre datos y clientes, estructura del post y reglas de revisión. Usala antes de decidir.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ls_content_guide",
+          "cachedResultName": "ls_content_guide"
+        },
+        "topK": 4
+      },
+      "id": "ad1ba0d4-a51f-4037-9c9f-2c5f41ce87ef",
+      "name": "Vector Store: guía de contenido (retriever)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        2300,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "id": "59c885f3-5eda-4aff-8b71-b34aa91a3982",
+      "name": "Embeddings Gemini (consulta)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        800
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "16e8c14f-3e67-4fb5-8b9d-addacc969068",
+              "name": "decision",
+              "value": "agent_error",
+              "type": "string"
+            },
+            {
+              "id": "bf0ea312-ba89-4a72-b517-8a20f36e253e",
+              "name": "reason",
+              "value": "={{ 'Fallo del agente, del modelo o del Vector Store: ' + ($json.error?.message || $json.error || 'sin detalle') }}",
+              "type": "string"
+            },
+            {
+              "id": "9130b20e-9f33-40fa-b8cf-f9f886543ace",
+              "name": "log_status",
+              "value": "failed",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "eb6f44a3-2896-4c09-a79a-53f6ed4600fd",
+      "name": "Registrar fallo del agente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2560,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Control de respuestas nulas o inválidas del LLM antes de tocar datos reales.\nconst ctx = $('Preparar contexto (webhook + Sheets)').first().json;\nconst out = $input.first().json.output;\nconst allowed = ['draft_ready', 'needs_human_review', 'out_of_scope'];\nconst s = v => (typeof v === 'string' ? v.trim() : '');\nconst problems = [];\nif (!out || typeof out !== 'object') problems.push('respuesta nula o sin formato');\nconst decision = s(out?.decision);\nif (!allowed.includes(decision)) problems.push(`decisión inválida: \"${decision}\"`);\nif (decision !== 'out_of_scope' && (!s(out?.linkedin_copy) || !s(out?.topic))) problems.push('falta topic o linkedin_copy');\nconst r = {\n  ...ctx,\n  decision, reason: s(out?.reason),\n  guide_sections_used: Array.isArray(out?.guide_sections_used) ? out.guide_sections_used.join(', ') : '',\n  topic: s(out?.topic), linkedin_copy: s(out?.linkedin_copy), first_comment: s(out?.first_comment),\n  generated_at: new Date().toISOString(),\n  agent_output_valid: problems.length === 0, agent_output_problems: problems.join('; '),\n};\nif (r.is_test && r.agent_output_valid && decision !== 'out_of_scope') {\n  r.topic = '[PRUEBA] ' + r.topic;\n  r.linkedin_copy = '[PRUEBA – copy generado desde texto de muestra; no son palabras de Hugo]\\n\\n' + r.linkedin_copy;\n}\nreturn [{ json: r }];"
+      },
+      "id": "b0741afc-84fa-4db0-93fc-c0551fdfdbf2",
+      "name": "Validar respuesta del agente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "35ec807c-b53f-4f4f-a78e-b44efd03690b",
+              "leftValue": "={{ $json.agent_output_valid }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8656b794-f075-4290-a48e-e087115bfc11",
+      "name": "¿Respuesta válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2780,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20349b3e-0cca-4b71-a463-e4b08c735597",
+              "name": "decision",
+              "value": "invalid_llm_output",
+              "type": "string"
+            },
+            {
+              "id": "01b16e1a-2e97-4a7b-b546-1dd22486323f",
+              "name": "reason",
+              "value": "={{ 'Respuesta del modelo descartada: ' + $json.agent_output_problems }}",
+              "type": "string"
+            },
+            {
+              "id": "7d713023-2935-4ce7-81d8-02aad4810dd3",
+              "name": "log_status",
+              "value": "failed",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "4f891433-3996-417b-8d74-fab62aea6d4c",
+      "name": "Registrar respuesta inválida",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3000,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "837d6693-2c7b-4833-bf04-ecee61ddbf69",
+                    "leftValue": "={{ $json.decision }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "draft_ready"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "draft_ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4af0069e-9bfc-4aeb-8e2e-317b596c281d",
+                    "leftValue": "={{ $json.decision }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "needs_human_review"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "needs_human_review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dfccde2b-6914-4bf2-a548-b3aed0f1bf10",
+                    "leftValue": "={{ $json.decision }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "out_of_scope"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "out_of_scope"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "63f3bc45-73ca-4d05-89c8-45e9c83ce4b1",
+      "name": "Según decisión del agente",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3000,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cdd8a8a0-fb08-4bb1-8ab4-979b2f0c131d",
+              "name": "log_status",
+              "value": "failed",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "caf48ea1-a96a-4d4a-afb9-5c595693a1a4",
+      "name": "Marcar fuera de alcance",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3240,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f61d4984-b471-4b4a-8c73-e332800b9fba",
+              "leftValue": "={{ $json.existing_row }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "45e993ff-c4a1-4096-8131-fb35a2109bb1",
+      "name": "¿Fila nueva o existente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1KmQERMITG2CBe_k93Qsf-LAwWxYAI45KHyYc92M5YDg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $json.calendar_tab }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "video_id": "={{ $json.video_id }}",
+            "target_account": "={{ $json.target_account }}",
+            "video_link": "={{ $json.video_link }}",
+            "topic": "={{ $json.topic }}",
+            "linkedin_copy": "={{ $json.linkedin_copy }}",
+            "first_comment": "={{ $json.first_comment }}",
+            "approval_status": "pending_review",
+            "publishing_status": "not_scheduled",
+            "notes": "={{ ($json.decision === 'needs_human_review' ? 'NEEDS HUMAN REVIEW: ' : 'Listo para revisión: ') + $json.reason + (($json.guide_sections_used) ? ' | Guía: ' + $json.guide_sections_used : '') + ' | n8n ' + $json.generated_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "video_id",
+              "displayName": "video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "target_account",
+              "displayName": "target_account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "video_link",
+              "displayName": "video_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedin_copy",
+              "displayName": "linkedin_copy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_comment",
+              "displayName": "first_comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "publishing_status",
+              "displayName": "publishing_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "40000d57-1212-4f54-b125-ba187209e345",
+      "name": "Agregar borrador al calendario",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3480,
+        220
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1KmQERMITG2CBe_k93Qsf-LAwWxYAI45KHyYc92M5YDg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $json.calendar_tab }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "video_id": "={{ $json.video_id }}",
+            "topic": "={{ $json.topic }}",
+            "linkedin_copy": "={{ $json.linkedin_copy }}",
+            "first_comment": "={{ $json.first_comment }}",
+            "approval_status": "pending_review",
+            "notes": "={{ ($json.decision === 'needs_human_review' ? 'NEEDS HUMAN REVIEW: ' : 'Listo para revisión: ') + $json.reason + (($json.guide_sections_used) ? ' | Guía: ' + $json.guide_sections_used : '') + ' | n8n ' + $json.generated_at }}"
+          },
+          "matchingColumns": [
+            "video_id"
+          ],
+          "schema": [
+            {
+              "id": "video_id",
+              "displayName": "video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedin_copy",
+              "displayName": "linkedin_copy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_comment",
+              "displayName": "first_comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0e711dd3-483e-4c69-a2fc-ac84220558d7",
+      "name": "Actualizar borrador en calendario",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3480,
+        20
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1KmQERMITG2CBe_k93Qsf-LAwWxYAI45KHyYc92M5YDg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Production Log",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "video_id",
+              "lookupValue": "={{ $('Normalizar y validar cuenta').first().json.video_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72a9cd41-f4ae-4d5f-9477-c9553d92657b",
+      "name": "Buscar video en Production Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3740,
+        200
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta el resultado de la rama que se ejecutó y arma el registro (clave: video_id + target_account).\nconst order = ['Registrar fallo del agente', 'Registrar respuesta inválida', 'Marcar fuera de alcance', 'Conservar decisión humana', 'Validar respuesta del agente'];\nconst srcName = order.find(n => $(n).isExecuted);\nconst src = $(srcName).first().json;\nconst base = $('Normalizar y validar cuenta').first().json;\nconst d = src.decision || 'agent_error';\nconst statusByDecision = { draft_ready: 'ready_for_review', needs_human_review: 'ready_for_review' };\nconst production_status = src.log_status || statusByDecision[d] || '';\nconst match = $input.all().map(i => i.json).find(r => String(r.video_id ?? '') === base.video_id && String(r.target_account ?? '') === base.target_account);\nconst test = base.is_test ? 'PRUEBA (texto de muestra, no atribuible a Hugo). ' : '';\nreturn [{ json: {\n  log_action: match ? 'update' : 'append', row_number: match ? match.row_number : null,\n  video_id: base.video_id, filename: base.filename, target_account: base.target_account, file_url: base.video_link,\n  duration_seconds: base.duration_seconds, editing_instructions: base.editing_instructions,\n  production_status: production_status || (match ? match.production_status : 'received'),\n  review_notes: `${test}[${new Date().toISOString()}] Decisión: ${d}. ${src.reason || ''}`.trim(),\n}}];"
+      },
+      "id": "5236225a-2fea-43ab-884b-8d330f0b59d2",
+      "name": "Preparar registro de producción",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4f0a3984-7e44-4dcd-849e-c7c3d17b447d",
+                    "leftValue": "={{ $json.log_action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "append"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "append"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "26421fb3-19f7-47ef-88d3-93a11c32c0d6",
+                    "leftValue": "={{ $json.log_action }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "update"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "update"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b6806ff-6cb0-4c2d-a63f-464f9c92e1f6",
+      "name": "¿Registro nuevo o existente?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4180,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1KmQERMITG2CBe_k93Qsf-LAwWxYAI45KHyYc92M5YDg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Production Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "video_id": "={{ $json.video_id }}",
+            "filename": "={{ $json.filename }}",
+            "target_account": "={{ $json.target_account }}",
+            "file_url": "={{ $json.file_url }}",
+            "duration_seconds": "={{ $json.duration_seconds }}",
+            "editing_instructions": "={{ $json.editing_instructions }}",
+            "production_status": "={{ $json.production_status }}",
+            "review_notes": "={{ $json.review_notes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "video_id",
+              "displayName": "video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filename",
+              "displayName": "filename",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "target_account",
+              "displayName": "target_account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_url",
+              "displayName": "file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duration_seconds",
+              "displayName": "duration_seconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "editing_instructions",
+              "displayName": "editing_instructions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "production_status",
+              "displayName": "production_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_notes",
+              "displayName": "review_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "159c7061-15d4-420e-b259-59cee768eb4f",
+      "name": "Agregar a Production Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4420,
+        100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1KmQERMITG2CBe_k93Qsf-LAwWxYAI45KHyYc92M5YDg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Production Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "filename": "={{ $json.filename }}",
+            "file_url": "={{ $json.file_url }}",
+            "duration_seconds": "={{ $json.duration_seconds }}",
+            "production_status": "={{ $json.production_status }}",
+            "review_notes": "={{ $json.review_notes }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filename",
+              "displayName": "filename",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_url",
+              "displayName": "file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duration_seconds",
+              "displayName": "duration_seconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "production_status",
+              "displayName": "production_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_notes",
+              "displayName": "review_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "942de777-eb87-48d0-9874-efac5c3d2c33",
+      "name": "Actualizar Production Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4420,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## A · Ingesta RAG (ejecutar una vez)\nGuía de contenido LS → Data Loader → fragmentos de 800 caracteres → embeddings Gemini → Simple Vector Store (`ls_content_guide`).",
+        "height": 620,
+        "width": 900,
+        "color": 7
+      },
+      "id": "a2b86eaf-133c-4edb-a4ae-336c122d2d9f",
+      "name": "Nota A",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -820
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## B · Entrada 1: Webhook\nWebhook POST `/ls-content-agent-rag` → validación original (60–180 s, 9:16, mp4/mov, cuenta) → normalización. **Control 1:** cuenta ambigua o datos incompletos → se detiene antes de leer o escribir.",
+        "height": 620,
+        "width": 1300,
+        "color": 4
+      },
+      "id": "be23475d-4f94-4524-91ae-7decabf7c9b3",
+      "name": "Nota B",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## C · Entrada 2: Google Sheets\nLee la fila del video en el calendario (estado y notas del revisor). **Control 2:** si Sheets falla → reintenta y se detiene. Si una persona ya aprobó o rechazó, no se regenera.",
+        "height": 620,
+        "width": 680,
+        "color": 6
+      },
+      "id": "0fb16421-b890-4d67-a0b0-fbeb641bd287",
+      "name": "Nota C",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## D · AI Agent + RAG\nEl agente consulta la guía (retriever) y **decide**: `draft_ready`, `needs_human_review` u `out_of_scope`. **Control 3:** error del modelo o del Vector Store → salida de error. **Control 4:** respuesta nula o fuera del esquema → descartada.",
+        "height": 960,
+        "width": 900,
+        "color": 5
+      },
+      "id": "df059b88-c7f8-4b21-ad0f-aaa4f4321f41",
+      "name": "Nota D",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## E · Salida\nSegún la decisión: alta o actualización del borrador en la pestaña de la cuenta (siempre `pending_review`), o solo registro si está fuera de alcance. Todas las ramas, incluidos los errores, quedan en **Production Log**. No hay publicación en LinkedIn.",
+        "height": 640,
+        "width": 1460,
+        "color": 3
+      },
+      "id": "9be1aeca-1e63-4a79-ac54-6709eb04965d",
+      "name": "Nota E",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3200,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Indexar guía de contenido": {
+      "main": [
+        [
+          {
+            "node": "Guía de contenido LS (documento base)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guía de contenido LS (documento base)": {
+      "main": [
+        [
+          {
+            "node": "Vector Store: insertar guía",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cargar documento": {
+      "ai_document": [
+        [
+          {
+            "node": "Vector Store: insertar guía",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir en fragmentos": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Cargar documento",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (ingesta)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Vector Store: insertar guía",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Ready for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validation Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready for Processing": {
+      "main": [
+        [
+          {
+            "node": "Normalizar y validar cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar y validar cuenta": {
+      "main": [
+        [
+          {
+            "node": "¿Cuenta válida y datos completos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cuenta válida y datos completos?": {
+      "main": [
+        [
+          {
+            "node": "Leer fila actual en Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Detener: cuenta o datos inválidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer fila actual en Sheets": {
+      "main": [
+        [
+          {
+            "node": "Preparar contexto (webhook + Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Detener: Google Sheets no responde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar contexto (webhook + Sheets)": {
+      "main": [
+        [
+          {
+            "node": "¿Ya hay decisión humana?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya hay decisión humana?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent de contenido (RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Conservar decisión humana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent de contenido (RAG)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salida estructurada": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent de contenido (RAG)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store: guía de contenido (retriever)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent de contenido (RAG)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (consulta)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Vector Store: guía de contenido (retriever)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent de contenido (RAG)": {
+      "main": [
+        [
+          {
+            "node": "Validar respuesta del agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar fallo del agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar respuesta del agente": {
+      "main": [
+        [
+          {
+            "node": "¿Respuesta válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Respuesta válida?": {
+      "main": [
+        [
+          {
+            "node": "Según decisión del agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar respuesta inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Según decisión del agente": {
+      "main": [
+        [
+          {
+            "node": "¿Fila nueva o existente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Fila nueva o existente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar fuera de alcance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Fila nueva o existente?": {
+      "main": [
+        [
+          {
+            "node": "Actualizar borrador en calendario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agregar borrador al calendario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar borrador en calendario": {
+      "main": [
+        [
+          {
+            "node": "Buscar video en Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar borrador al calendario": {
+      "main": [
+        [
+          {
+            "node": "Buscar video en Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar fuera de alcance": {
+      "main": [
+        [
+          {
+            "node": "Buscar video en Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar respuesta inválida": {
+      "main": [
+        [
+          {
+            "node": "Buscar video en Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar fallo del agente": {
+      "main": [
+        [
+          {
+            "node": "Buscar video en Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conservar decisión humana": {
+      "main": [
+        [
+          {
+            "node": "Buscar video en Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar video en Production Log": {
+      "main": [
+        [
+          {
+            "node": "Preparar registro de producción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar registro de producción": {
+      "main": [
+        [
+          {
+            "node": "¿Registro nuevo o existente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Registro nuevo o existente?": {
+      "main": [
+        [
+          {
+            "node": "Agregar a Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Actualizar Production Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
